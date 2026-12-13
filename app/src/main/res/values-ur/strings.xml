@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Smart Whiteboard</string>
+    <string name="tagline">بنائیں • پڑھائیں • تخلیق کریں • تعاون کریں</string>
+    <string name="new_board">نیا بورڈ</string>
+    <string name="new_board_subtitle">خالی بورڈ بنائیں</string>
+    <string name="live_class">لائیو کلاس</string>
+    <string name="live_class_subtitle">ریئل ٹائم میں پڑھائیں اور تعاون کریں</string>
+    <string name="live_badge">لائیو</string>
+    <string name="history">تاریخ</string>
+    <string name="history_subtitle">محفوظ شدہ بورڈز</string>
+    <string name="sign_in_google">Google سے سائن ان کریں</string>
+    <string name="settings">ترتیبات</string>
+    <string name="language">زبان</string>
+    <string name="save">محفوظ کریں</string>
+    <string name="share">شیئر کریں</string>
+    <string name="done">مکمل</string>
+    <string name="cancel">منسوخ</string>
+</resources>

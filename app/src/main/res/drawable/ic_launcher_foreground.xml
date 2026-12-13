@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Whiteboard shadow -->
+    <path
+        android:fillColor="#44000000"
+        android:pathData="M26,33 L82,33 C84.2,33 86,34.8 86,37 L86,69 C86,71.2 84.2,73 82,73 L26,73 C23.8,73 22,71.2 22,69 L22,37 C22,34.8 23.8,33 26,33 Z" />
+    <!-- Easel legs -->
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M34,71 L40,71 L35,84 L29,84 Z" />
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M68,71 L74,71 L79,84 L73,84 Z" />
+    <!-- Board outer frame -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M24,30 L80,30 C82.2,30 84,31.8 84,34 L84,68 C84,70.2 82.2,72 80,72 L24,72 C21.8,72 20,70.2 20,68 L20,34 C20,31.8 21.8,30 24,30 Z" />
+    <!-- Board white surface -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,34 L78,34 C79.1,34 80,34.9 80,36 L80,66 C80,67.1 79.1,68 78,68 L26,68 C24.9,68 24,67.1 24,66 L24,36 C24,34.9 24.9,34 26,34 Z" />
+    <!-- Top board clip -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M45,27 L59,27 C60.1,27 61,27.9 61,29 L61,33 L43,33 L43,29 C43,27.9 43.9,27 45,27 Z" />
+    <!-- Drawn curve on board -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M30,57 C36,44 43,44 48,53 C53,61 60,59 66,47"
+        android:strokeWidth="4"
+        android:strokeColor="#2563EB"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Geometry triangle accent -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31,40 L41,40 L31,49 Z"
+        android:strokeWidth="2.2"
+        android:strokeColor="#10B981"
+        android:strokeLineJoin="round" />
+    <!-- Stylus Pen -->
+    <path
+        android:fillColor="#0EA5E9"
+        android:pathData="M65,49 L81,33 L86,38 L70,54 Z" />
+    <path
+        android:fillColor="#1D4ED8"
+        android:pathData="M63,51 L65,49 L70,54 L66,55 Z" />
+    <!-- Sparkle star -->
+    <path
+        android:fillColor="#FACC15"
+        android:pathData="M73,22 L75,26 L79,28 L75,30 L73,34 L71,30 L67,28 L71,26 Z" />
+</vector>

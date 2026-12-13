@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Smart Whiteboard</string>
+    <string name="tagline">আঁকুন • শেখান • তৈরি করুন • সহযোগিতা করুন</string>
+    <string name="new_board">নতুন বোর্ড</string>
+    <string name="new_board_subtitle">একটি খালি বোর্ড তৈরি করুন</string>
+    <string name="live_class">লাইভ ক্লাস</string>
+    <string name="live_class_subtitle">রিয়েল টাইমে শেখান ও সহযোগিতা করুন</string>
+    <string name="live_badge">লাইভ</string>
+    <string name="history">ইতিহাস</string>
+    <string name="history_subtitle">আপনার সংরক্ষিত বোর্ড</string>
+    <string name="templates">টেমপ্লেট</string>
+    <string name="pdf_tools">PDF টুলস</string>
+    <string name="ocr_scanner">OCR স্ক্যানার</string>
+    <string name="ai_solver">AI সলভার</string>
+    <string name="sign_in_google">Google দিয়ে সাইন ইন করুন</string>
+    <string name="sign_out">সাইন আউট</string>
+    <string name="rate_app">রেট করুন</string>
+    <string name="share_app">শেয়ার করুন</string>
+    <string name="remove_ads">বিজ্ঞাপন সরান</string>
+    <string name="settings">সেটিংস</string>
+    <string name="language">ভাষা</string>
+    <string name="theme">থিম</string>
+    <string name="save">সংরক্ষণ</string>
+    <string name="share">শেয়ার</string>
+    <string name="undo">পূর্বাবস্থা</string>
+    <string name="redo">পুনরায়</string>
+    <string name="clear">মুছুন</string>
+    <string name="pen">কলম</string>
+    <string name="done">সম্পন্ন</string>
+    <string name="cancel">বাতিল</string>
+</resources>

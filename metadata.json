@@ -1,0 +1,6 @@
+{
+  "name": "Smart Whiteboard",
+  "description": "Smart Whiteboard and Live Classroom Android app with custom drawing engine, smart shapes, math formula editor, tables, ML Kit OCR, AI math solver, and PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

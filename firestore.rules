@@ -1,0 +1,317 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserBoard(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.backgroundType is string && data.backgroundType.size() >= 1 && data.backgroundType.size() <= 32 &&
+             data.backgroundColorHex is string && data.backgroundColorHex.size() >= 4 && data.backgroundColorHex.size() <= 16 &&
+             data.pageCount is int && data.pageCount >= 1 && data.pageCount <= 200 &&
+             data.favorite is bool &&
+             data.snapshotJson is string && data.snapshotJson.size() <= 800000;
+    }
+
+    function isValidClassroom(data, roomId) {
+      return data.hostId is string && data.hostId.size() >= 1 && data.hostId.size() <= 128 &&
+             data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 80 &&
+             data.roomCode is string && data.roomCode == roomId && data.roomCode.size() >= 4 && data.roomCode.size() <= 24 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.status in ['ACTIVE', 'ENDED'] &&
+             data.allowParticipantEdit is bool &&
+             data.currentPageIndex is int && data.currentPageIndex >= 0 && data.currentPageIndex <= 200 &&
+             data.backgroundType is string && data.backgroundType.size() >= 1 && data.backgroundType.size() <= 32 &&
+             data.backgroundColorHex is string && data.backgroundColorHex.size() >= 4 && data.backgroundColorHex.size() <= 16 &&
+             data.boardClearSeq is int && data.boardClearSeq >= 0 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 50 && data.hostId in data.memberUids &&
+             data.bannedUids is list && data.bannedUids.size() <= 50 && (data.bannedUids.size() == 0 || data.bannedUids[0] is string) &&
+             data.participantNames is map && data.participantNames.size() <= 50 &&
+             data.boardSnapshotJson is string && data.boardSnapshotJson.size() <= 800000;
+    }
+
+    function isValidClassroomEvent(data, roomId) {
+      return data.roomCode is string && data.roomCode == roomId && data.roomCode.size() <= 24 &&
+             data.hostId is string && data.hostId.size() >= 1 && data.hostId.size() <= 128 &&
+             data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+             data.eventType in ['STROKE_BATCH', 'OBJECT_UPSERT', 'OBJECT_DELETE', 'PAGE_SYNC', 'BOARD_CLEAR'] &&
+             data.pageIndex is int && data.pageIndex >= 0 && data.pageIndex <= 200 &&
+             data.payloadJson is string && data.payloadJson.size() <= 200000 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 50 &&
+             data.hostId in data.memberUids && data.authorId in data.memberUids;
+    }
+
+    function isValidWebcamFeed(data, roomId, memberUid) {
+      return data.roomCode is string && data.roomCode == roomId && data.roomCode.size() <= 24 &&
+             data.hostId is string && data.hostId.size() >= 1 && data.hostId.size() <= 128 &&
+             data.uid is string && data.uid == memberUid && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.role in ['HOST', 'PARTICIPANT'] &&
+             data.cameraActive is bool &&
+             data.micActive is bool &&
+             data.facingFront is bool &&
+             data.handRaised is bool &&
+             data.audioLevel is int && data.audioLevel >= 0 && data.audioLevel <= 100 &&
+             data.audioSeq is int && data.audioSeq >= 0 &&
+             data.frameBase64 is string && data.frameBase64.size() <= 100000 &&
+             data.audioChunkBase64 is string && data.audioChunkBase64.size() <= 40000 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 50 &&
+             data.hostId in data.memberUids && data.uid in data.memberUids;
+    }
+
+    function isValidClassroomQa(data, roomId) {
+      return data.roomCode is string && data.roomCode == roomId && data.roomCode.size() <= 24 &&
+             data.hostId is string && data.hostId.size() >= 1 && data.hostId.size() <= 128 &&
+             data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+             data.authorRole in ['HOST', 'PARTICIPANT'] &&
+             data.kind in ['QUESTION', 'ANSWER'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 600 &&
+             data.replyToAuthor is string && data.replyToAuthor.size() <= 80 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 50 &&
+             data.hostId in data.memberUids && data.authorId in data.memberUids;
+    }
+
+    // 1. User-scoped synced boards
+    match /users/{userId}/boards/{boardId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(boardId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'title', 'backgroundType', 'backgroundColorHex', 'pageCount', 'favorite', 'snapshotJson', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'backgroundType', 'backgroundColorHex', 'pageCount', 'favorite', 'snapshotJson', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserBoard(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(boardId) &&
+                       request.auth.uid == userId &&
+                       isValidUserBoard(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'backgroundType', 'backgroundColorHex', 'pageCount', 'favorite', 'snapshotJson', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(boardId) && request.auth.uid == userId;
+    }
+
+    // 2. Live Classrooms
+    match /classrooms/{roomId} {
+      // Allow get by exact room code if signed in and not banned (needed to join by room code)
+      allow get: if isSignedIn() && isValidId(roomId) && !(request.auth.uid in existing().bannedUids);
+
+      // List strictly scoped to rooms where the user is host or active member
+      allow list: if isSignedIn() && (existing().hostId == request.auth.uid || request.auth.uid in existing().memberUids);
+
+      allow create: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       incoming().hostId == request.auth.uid &&
+                       incoming().status == 'ACTIVE' &&
+                       incoming().boardClearSeq == 0 &&
+                       incoming().bannedUids.size() == 0 &&
+                       incoming().keys().hasAll([
+                         'hostId', 'hostName', 'roomCode', 'title', 'status',
+                         'allowParticipantEdit', 'currentPageIndex', 'backgroundType',
+                         'backgroundColorHex', 'boardClearSeq', 'memberUids',
+                         'bannedUids', 'participantNames', 'boardSnapshotJson',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'hostId', 'hostName', 'roomCode', 'title', 'status',
+                         'allowParticipantEdit', 'currentPageIndex', 'backgroundType',
+                         'backgroundColorHex', 'boardClearSeq', 'memberUids',
+                         'bannedUids', 'participantNames', 'boardSnapshotJson',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidClassroom(incoming(), roomId);
+
+      // Action-based update; terminal state ENDED locks out further modifications
+      allow update: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       isValidClassroom(incoming(), roomId) &&
+                       existing().status == 'ACTIVE' &&
+                       incoming().hostId == existing().hostId &&
+                       incoming().roomCode == existing().roomCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         // Action 1: Host manages room, settings, clears board, snapshots, removes participants, or ends class
+                         (
+                           request.auth.uid == existing().hostId &&
+                           incoming().boardClearSeq >= existing().boardClearSeq &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'status', 'allowParticipantEdit', 'currentPageIndex',
+                             'backgroundType', 'backgroundColorHex', 'boardClearSeq',
+                             'memberUids', 'bannedUids', 'participantNames',
+                             'boardSnapshotJson', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Non-banned participant joins or leaves room
+                         (
+                           request.auth.uid != existing().hostId &&
+                           !(request.auth.uid in existing().bannedUids) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'memberUids', 'participantNames', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(roomId) && existing().hostId == request.auth.uid;
+
+      // 3. Batched real-time drawing/object events inside a classroom
+      match /events/{eventId} {
+        allow get: if isSignedIn() &&
+                      isValidId(roomId) &&
+                      isValidId(eventId) &&
+                      (existing().hostId == request.auth.uid || request.auth.uid in existing().memberUids);
+
+        // Zero get()/exists() in list: query must include .whereArrayContains("memberUids", uid)
+        allow list: if isSignedIn() &&
+                       (existing().hostId == request.auth.uid || request.auth.uid in existing().memberUids);
+
+        allow create: if isSignedIn() &&
+                         isValidId(roomId) &&
+                         isValidId(eventId) &&
+                         incoming().authorId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'roomCode', 'hostId', 'authorId', 'authorName',
+                           'eventType', 'pageIndex', 'payloadJson', 'memberUids', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'roomCode', 'hostId', 'authorId', 'authorName',
+                           'eventType', 'pageIndex', 'payloadJson', 'memberUids', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidClassroomEvent(incoming(), roomId) &&
+                         exists(/databases/$(database)/documents/classrooms/$(roomId)) &&
+                         get(/databases/$(database)/documents/classrooms/$(roomId)).data.status == 'ACTIVE' &&
+                         get(/databases/$(database)/documents/classrooms/$(roomId)).data.hostId == incoming().hostId &&
+                         !(request.auth.uid in get(/databases/$(database)/documents/classrooms/$(roomId)).data.bannedUids) &&
+                         (
+                           request.auth.uid == get(/databases/$(database)/documents/classrooms/$(roomId)).data.hostId ||
+                           (
+                             request.auth.uid in get(/databases/$(database)/documents/classrooms/$(roomId)).data.memberUids &&
+                             get(/databases/$(database)/documents/classrooms/$(roomId)).data.allowParticipantEdit == true
+                           )
+                         );
+
+        // Events are immutable append-only log entries; only host can delete during cleanup
+        allow update: if false;
+        allow delete: if isSignedIn() &&
+                         isValidId(roomId) &&
+                         isValidId(eventId) &&
+                         existing().hostId == request.auth.uid;
+      }
+
+      // 4. Live Classroom Round Webcam Feeds (Host & active members may publish even if drawing is locked)
+      match /webcamFeeds/{memberUid} {
+        allow get: if isSignedIn() &&
+                      isValidId(roomId) &&
+                      isValidId(memberUid) &&
+                      (existing().hostId == request.auth.uid || request.auth.uid in existing().memberUids);
+
+        allow list: if isSignedIn() &&
+                       (existing().hostId == request.auth.uid || request.auth.uid in existing().memberUids);
+
+        allow create, update: if isSignedIn() &&
+                                 isValidId(roomId) &&
+                                 isValidId(memberUid) &&
+                                 request.auth.uid == memberUid &&
+                                 incoming().uid == request.auth.uid &&
+                                 incoming().keys().hasAll([
+                                   'roomCode', 'hostId', 'uid', 'displayName', 'role',
+                                   'cameraActive', 'micActive', 'facingFront', 'handRaised',
+                                   'audioLevel', 'audioSeq', 'frameBase64', 'audioChunkBase64',
+                                   'memberUids', 'updatedAt'
+                                 ]) &&
+                                 incoming().keys().hasOnly([
+                                   'roomCode', 'hostId', 'uid', 'displayName', 'role',
+                                   'cameraActive', 'micActive', 'facingFront', 'handRaised',
+                                   'audioLevel', 'audioSeq', 'frameBase64', 'audioChunkBase64',
+                                   'memberUids', 'updatedAt'
+                                 ]) &&
+                                 incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                                 isValidWebcamFeed(incoming(), roomId, memberUid) &&
+                                 exists(/databases/$(database)/documents/classrooms/$(roomId)) &&
+                                 get(/databases/$(database)/documents/classrooms/$(roomId)).data.status == 'ACTIVE' &&
+                                 get(/databases/$(database)/documents/classrooms/$(roomId)).data.hostId == incoming().hostId &&
+                                 !(request.auth.uid in get(/databases/$(database)/documents/classrooms/$(roomId)).data.bannedUids) &&
+                                 (
+                                   request.auth.uid == get(/databases/$(database)/documents/classrooms/$(roomId)).data.hostId ||
+                                   request.auth.uid in get(/databases/$(database)/documents/classrooms/$(roomId)).data.memberUids
+                                 );
+
+        allow delete: if isSignedIn() &&
+                         isValidId(roomId) &&
+                         isValidId(memberUid) &&
+                         (request.auth.uid == memberUid || existing().hostId == request.auth.uid);
+      }
+
+      // 5. Live Classroom Webcam Q&A messages (Host & active members can ask & answer)
+      match /qa/{messageId} {
+        allow get: if isSignedIn() &&
+                      isValidId(roomId) &&
+                      isValidId(messageId) &&
+                      (existing().hostId == request.auth.uid || request.auth.uid in existing().memberUids);
+
+        allow list: if isSignedIn() &&
+                       (existing().hostId == request.auth.uid || request.auth.uid in existing().memberUids);
+
+        allow create: if isSignedIn() &&
+                         isValidId(roomId) &&
+                         isValidId(messageId) &&
+                         incoming().authorId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'roomCode', 'hostId', 'authorId', 'authorName', 'authorRole',
+                           'kind', 'text', 'replyToAuthor', 'memberUids', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'roomCode', 'hostId', 'authorId', 'authorName', 'authorRole',
+                           'kind', 'text', 'replyToAuthor', 'memberUids', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidClassroomQa(incoming(), roomId) &&
+                         exists(/databases/$(database)/documents/classrooms/$(roomId)) &&
+                         get(/databases/$(database)/documents/classrooms/$(roomId)).data.status == 'ACTIVE' &&
+                         get(/databases/$(database)/documents/classrooms/$(roomId)).data.hostId == incoming().hostId &&
+                         !(request.auth.uid in get(/databases/$(database)/documents/classrooms/$(roomId)).data.bannedUids) &&
+                         (
+                           request.auth.uid == get(/databases/$(database)/documents/classrooms/$(roomId)).data.hostId ||
+                           request.auth.uid in get(/databases/$(database)/documents/classrooms/$(roomId)).data.memberUids
+                         );
+
+        allow update: if false;
+        allow delete: if isSignedIn() &&
+                         isValidId(roomId) &&
+                         isValidId(messageId) &&
+                         (existing().hostId == request.auth.uid || existing().authorId == request.auth.uid);
+      }
+    }
+  }
+}

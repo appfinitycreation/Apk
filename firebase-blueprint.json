@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "UserBoard": {
+      "title": "UserBoard",
+      "description": "Cloud-synced whiteboard document owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Board display title."
+        },
+        "backgroundType": {
+          "type": "string",
+          "description": "Canvas background style (SOLID, GRID, DOTTED, RULED, GRAPH, ISOMETRIC)."
+        },
+        "backgroundColorHex": {
+          "type": "string",
+          "description": "Hex color for the canvas background."
+        },
+        "pageCount": {
+          "type": "integer",
+          "description": "Number of pages in the board."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether the user marked this board as favorite."
+        },
+        "snapshotJson": {
+          "type": "string",
+          "description": "Serialized whiteboard pages, strokes, shapes, text, formulas, and tables."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when board was first synced."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest sync."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "backgroundType",
+        "backgroundColorHex",
+        "pageCount",
+        "favorite",
+        "snapshotJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Real-time collaborative Live Class room keyed by normalized room code.",
+      "type": "object",
+      "properties": {
+        "hostId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the classroom host."
+        },
+        "hostName": {
+          "type": "string",
+          "description": "Display name of the host."
+        },
+        "roomCode": {
+          "type": "string",
+          "description": "Shareable classroom code matching document ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Classroom topic/title."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "ENDED"],
+          "description": "Lifecycle status of the live class."
+        },
+        "allowParticipantEdit": {
+          "type": "boolean",
+          "description": "Whether participants may draw and add objects."
+        },
+        "currentPageIndex": {
+          "type": "integer",
+          "description": "Currently active page index synced by host."
+        },
+        "backgroundType": {
+          "type": "string",
+          "description": "Active canvas background style."
+        },
+        "backgroundColorHex": {
+          "type": "string",
+          "description": "Active canvas background hex color."
+        },
+        "boardClearSeq": {
+          "type": "integer",
+          "description": "Monotonically incremented counter for host-triggered board clears."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Bounded list of active member UIDs including the host (max 50)."
+        },
+        "bannedUids": {
+          "type": "array",
+          "description": "Bounded list of UIDs removed by the host (max 50)."
+        },
+        "participantNames": {
+          "type": "object",
+          "description": "Map of UID to participant display name."
+        },
+        "boardSnapshotJson": {
+          "type": "string",
+          "description": "Full serialized board snapshot for late joiners."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when classroom was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest classroom update."
+        }
+      },
+      "required": [
+        "hostId",
+        "hostName",
+        "roomCode",
+        "title",
+        "status",
+        "allowParticipantEdit",
+        "currentPageIndex",
+        "backgroundType",
+        "backgroundColorHex",
+        "boardClearSeq",
+        "memberUids",
+        "bannedUids",
+        "participantNames",
+        "boardSnapshotJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClassroomEvent": {
+      "title": "ClassroomEvent",
+      "description": "Batched real-time drawing, object, or page delta inside a classroom.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "description": "Parent classroom code."
+        },
+        "hostId": {
+          "type": "string",
+          "description": "Host UID denormalized from parent classroom."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "UID of the user who created this event."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the author."
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["STROKE_BATCH", "OBJECT_UPSERT", "OBJECT_DELETE", "PAGE_SYNC", "BOARD_CLEAR"],
+          "description": "Type of batched collaborative event."
+        },
+        "pageIndex": {
+          "type": "integer",
+          "description": "Target page index."
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "Serialized event payload."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Denormalized member UIDs allowed to observe this event."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when event was emitted."
+        }
+      },
+      "required": [
+        "roomCode",
+        "hostId",
+        "authorId",
+        "authorName",
+        "eventType",
+        "pageIndex",
+        "payloadJson",
+        "memberUids",
+        "createdAt"
+      ]
+    },
+    "ClassroomWebcamFeed": {
+      "title": "ClassroomWebcamFeed",
+      "description": "Live round webcam frame and speaker status for a classroom host or participant.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "hostId": { "type": "string" },
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["HOST", "PARTICIPANT"] },
+        "cameraActive": { "type": "boolean" },
+        "micActive": { "type": "boolean" },
+        "facingFront": { "type": "boolean" },
+        "handRaised": { "type": "boolean" },
+        "audioLevel": { "type": "integer" },
+        "audioSeq": { "type": "integer" },
+        "frameBase64": { "type": "string" },
+        "audioChunkBase64": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomCode",
+        "hostId",
+        "uid",
+        "displayName",
+        "role",
+        "cameraActive",
+        "micActive",
+        "facingFront",
+        "handRaised",
+        "audioLevel",
+        "audioSeq",
+        "frameBase64",
+        "audioChunkBase64",
+        "memberUids",
+        "updatedAt"
+      ]
+    },
+    "ClassroomQa": {
+      "title": "ClassroomQa",
+      "description": "Question or answer posted during a Live Class webcam Q&A session.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "hostId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string", "enum": ["HOST", "PARTICIPANT"] },
+        "kind": { "type": "string", "enum": ["QUESTION", "ANSWER"] },
+        "text": { "type": "string" },
+        "replyToAuthor": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomCode",
+        "hostId",
+        "authorId",
+        "authorName",
+        "authorRole",
+        "kind",
+        "text",
+        "replyToAuthor",
+        "memberUids",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/boards/{boardId}": {
+      "schema": { "$ref": "#/entities/UserBoard" },
+      "description": "User-owned cloud-backed whiteboards."
+    },
+    "/classrooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Classroom" },
+      "description": "Active and ended Live Classroom sessions."
+    },
+    "/classrooms/{roomId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/ClassroomEvent" },
+      "description": "Batched real-time whiteboard collaboration events."
+    },
+    "/classrooms/{roomId}/webcamFeeds/{memberUid}": {
+      "schema": { "$ref": "#/entities/ClassroomWebcamFeed" },
+      "description": "Live round webcam stream thumbnails and hand-raise state per active member."
+    },
+    "/classrooms/{roomId}/qa/{messageId}": {
+      "schema": { "$ref": "#/entities/ClassroomQa" },
+      "description": "Real-time webcam Q&A questions and answers inside a classroom."
+    }
+  }
+}

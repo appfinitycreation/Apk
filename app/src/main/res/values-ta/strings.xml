@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Smart Whiteboard</string>
+    <string name="tagline">வரையவும் • கற்பிக்கவும் • உருவாக்கவும் • இணையவும்</string>
+    <string name="new_board">புதிய பலகை</string>
+    <string name="new_board_subtitle">வெற்றுப் பலகையை உருவாக்கவும்</string>
+    <string name="live_class">நேரலை வகுப்பு</string>
+    <string name="live_class_subtitle">நேரலையில் கற்பித்து இணையுங்கள்</string>
+    <string name="history">வரலாறு</string>
+    <string name="history_subtitle">சேமித்த பலகைகள்</string>
+    <string name="sign_in_google">Google மூலம் உள்நுழைக</string>
+    <string name="settings">அமைப்புகள்</string>
+    <string name="language">மொழி</string>
+    <string name="save">சேமி</string>
+    <string name="share">பகிர்</string>
+    <string name="done">முடிந்தது</string>
+    <string name="cancel">ரத்து</string>
+</resources>

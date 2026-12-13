@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Smart Whiteboard</string>
+    <string name="tagline">గీయండి • బోధించండి • సృష్టించండి • సహకరించండి</string>
+    <string name="new_board">కొత్త బోర్డ్</string>
+    <string name="new_board_subtitle">ఖాళీ బోర్డ్ సృష్టించండి</string>
+    <string name="live_class">లైవ్ క్లాస్</string>
+    <string name="live_class_subtitle">రియల్ టైమ్‌లో బోధించండి</string>
+    <string name="history">చరిత్ర</string>
+    <string name="history_subtitle">సేవ్ చేసిన బోర్డులు</string>
+    <string name="sign_in_google">Google తో సైన్ ఇన్ చేయండి</string>
+    <string name="settings">సెట్టింగ్‌లు</string>
+    <string name="language">భాష</string>
+    <string name="save">సేవ్</string>
+    <string name="share">షేర్</string>
+    <string name="done">పూర్తయింది</string>
+    <string name="cancel">రద్దు</string>
+</resources>

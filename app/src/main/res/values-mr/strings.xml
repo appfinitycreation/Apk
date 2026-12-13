@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Smart Whiteboard</string>
+    <string name="tagline">काढा • शिकवा • तयार करा • सहकार्य करा</string>
+    <string name="new_board">नवीन बोर्ड</string>
+    <string name="new_board_subtitle">रिकामा बोर्ड तयार करा</string>
+    <string name="live_class">लाइव्ह क्लास</string>
+    <string name="live_class_subtitle">रिअल टाइममध्ये शिकवा आणि सहकार्य करा</string>
+    <string name="history">इतिहास</string>
+    <string name="history_subtitle">तुमचे जतन केलेले बोर्ड</string>
+    <string name="sign_in_google">Google द्वारे साइन इन करा</string>
+    <string name="settings">सेटिंग्ज</string>
+    <string name="language">भाषा</string>
+    <string name="save">जतन करा</string>
+    <string name="share">शेअर करा</string>
+    <string name="done">पूर्ण</string>
+    <string name="cancel">रद्द करा</string>
+</resources>
